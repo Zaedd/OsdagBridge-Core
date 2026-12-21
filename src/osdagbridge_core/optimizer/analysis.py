@@ -7,11 +7,10 @@ cross-bracing member design) and returns
 
 * ``results`` — the CLI's structured results (every check, verdicts, quantities);
 * ``demands`` — the per-girder demand envelopes the package's girder checks used, so the
-  section can be re-checked against them without a new analysis. With the grillage engine
-  (``ospgrillage``) they are re-extracted with the package's own
-  ``_extract_demands_from_result_data``; with the ``setu`` engine they are the envelopes the
-  engine itself passed to the designer (``bridge.grillage_model.per_girder_demands``), as
-  setu provides no grillage ``result_data``.
+  section can be re-checked against them without a new analysis. They are the envelopes the
+  analysis engine passed to the designer (``bridge.grillage_model.per_girder_demands``, OpenSees
+  Analyzer); for a model without them they are re-extracted from the grillage ``result_data``
+  with the package's own ``_extract_demands_from_result_data``.
 
 Nothing is written to disk; the pipeline log goes to a temporary file whose tail is
 returned only when the run fails.
@@ -32,11 +31,6 @@ import traceback
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-
-# Analysis-engine input of the package's opensees_optimization branch (``utils.common.KEY_ANALYSIS_ENGINE`` /
-# ``ENGINE_SETU``); written out so this module also imports on package versions without it.
-ANALYSIS_ENGINE_KEY = "analysis.engine"
-ENGINE_SETU = "setu"
 
 
 @dataclass
@@ -70,9 +64,10 @@ def _worker(input_dict: dict, checks_cfg: dict) -> dict:  # pragma: no cover - r
                 return {"status": "ERROR", "runtime_s": time.perf_counter() - t0,
                         "error": dict(run.error or {}, log_tail=tail)}
             b = run.bridge
-            if b.input_dict.get(ANALYSIS_ENGINE_KEY) == ENGINE_SETU:
-                # setu hands the designer its own demand envelopes; it has no grillage result_data to re-extract from
-                demands = dict(b.grillage_model.per_girder_demands)
+            engine_demands = getattr(getattr(b, "grillage_model", None), "per_girder_demands", None)
+            if engine_demands:
+                # the analysis engine hands the designer its own demand envelopes
+                demands = dict(engine_demands)
             else:
                 demands, _ = _extract_demands_from_result_data(BridgeConfig.from_plate_girder_bridge(b),
                                                                b._deflections_cache, b.result_data)

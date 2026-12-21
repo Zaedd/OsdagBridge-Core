@@ -44,7 +44,7 @@ from osdagbridge_core.core.utils.common import (
 
 from .analysis import Analysis
 from .bridge import prepared_bridge, quiet
-from .geometry import section_ratios
+from .geometry import min_stiffener_thickness_mm, section_ratios
 from .sizing import PLATES_MM, SizingRules
 
 _GIRDER = ("total_depth_mm", "top_flange_width_mm", "top_flange_thickness_mm",
@@ -223,7 +223,7 @@ class FrozenDemandChecker:
         dw = girder_self_weight_kN_m((new["A"] - ref["A"]) * 1e-6)            # kN/m, own girder
         L = self.span
         extra = {}
-        stages = getattr(env, "M_sls_stages_kNm", None)                        # setu engine only
+        stages = getattr(env, "M_sls_stages_kNm", None)                        # OpenSees Analyzer envelopes
         if stages:
             extra["M_sls_stages_kNm"] = dict(stages, steel=stages["steel"] + dw * L * L / 8)
         return replace(env, **extra,
@@ -388,6 +388,7 @@ class _Space:
             k_hi = max(1, math.ceil(cross_frame_spacing_mm(self.span_m, n_lo) / v.stiffener_spacing_mm[0]))
             self.names.append(_PANELS); self.grids.append(list(range(1, k_hi + 1))); self.kind.append("count")
         self.base_stiffeners = st
+        self.fy = float(start.build().input_dict[KEY_MATERIAL_GIRDER_FY])
 
     def _n_cb(self, vals: dict) -> int:
         """Number of cross-frames of a point (variable or fixed)."""
@@ -431,6 +432,10 @@ class _Space:
                 val = (getattr(s.girder, key) if grp == "girder" else
                        getattr(s.exterior_girder or s.girder, key) if grp == "exterior" else
                        getattr(s, key) if grp == "layout" else getattr(st, key))
+            if key in ("intermediate_thickness_mm", "bearing_thickness_mm"):
+                # start no thinner than the outstand rule needs (IS 800 Cl. 509.7.1.2, 20·t·ε)
+                need = max(min_stiffener_thickness_mm(g, self.fy) for g in (s.girder, s.exterior_girder) if g)
+                val = max(val or 0.0, need) or None
             if val is None:                     # not set in the case: mid-grid for counts, else smallest
                 x.append(len(grid) // 2 if name in ("layout.n_cross_bracings", _PANELS) else 0)
             else:                               # round up onto the grid

@@ -150,7 +150,7 @@ def _import_backend():
         raise EnvironmentProblem(
             f"Cannot import the OsdagBridge backend: missing module {exc.name!r}",
             hint="Activate the osdagbridge conda environment (environment.yml) — openseespy, xarray, "
-                 "ospgrillage dependencies and osdag_core are required for a design run.") from exc
+                 "opensees_analyzer and osdag_core are required for a design run.") from exc
     return PlateGirderBridge, bridge_logger
 
 
@@ -379,7 +379,7 @@ def environment_report() -> dict[str, Any]:
 
     mods = {}
     for name in ("numpy", "scipy", "pandas", "matplotlib", "xarray", "openseespy.opensees", "opsvis",
-                 "ospgrillage", "osdag_core", "yaml", "PIL", "PySide6", "osdag_latex_env"):
+                 "opensees_analyzer", "osdag_core", "yaml", "PIL", "PySide6", "osdag_latex_env"):
         try:
             m = importlib.import_module(name)
             ver = getattr(m, "__version__", "")

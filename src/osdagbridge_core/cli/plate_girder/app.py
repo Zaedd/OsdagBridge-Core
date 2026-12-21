@@ -230,7 +230,7 @@ def cmd_keys(a) -> int:
 
 
 def cmd_doctor(a) -> int:
-    """``doctor``: report Python, package path, required/optional modules (incl. openseespy, ospgrillage,
+    """``doctor``: report Python, package path, required/optional modules (incl. openseespy, opensees_analyzer,
     osdag_core), pdflatex and the material database; exit code 4 if a critical item is missing.
     """
     from . import materials
@@ -238,7 +238,7 @@ def cmd_doctor(a) -> int:
     rep = environment_report()
     print(f"python      {rep['python']}  ({rep['executable']})")
     print(f"package     {rep['package_path']}")
-    critical = ("numpy", "scipy", "pandas", "matplotlib", "xarray", "openseespy.opensees", "ospgrillage",
+    critical = ("numpy", "scipy", "pandas", "matplotlib", "xarray", "openseespy.opensees", "opensees_analyzer",
                 "osdag_core", "yaml")
     ok = True
     for name, info in rep["modules"].items():

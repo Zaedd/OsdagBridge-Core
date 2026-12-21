@@ -1,7 +1,7 @@
 """Shared fixtures for the plate-girder CLI tests.
 
 Run from the repository root:   python -m pytest tests/cli_plate_girder -v
-Integration tests that need the real analysis stack (openseespy, ospgrillage,
+Integration tests that need the real analysis stack (openseespy, opensees_analyzer,
 osdag_core) are skipped automatically when it is unavailable.
 """
 from __future__ import annotations

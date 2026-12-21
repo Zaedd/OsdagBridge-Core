@@ -26,7 +26,8 @@ from osdagbridge_core.cli.plate_girder.model import DesignCase, GirderSection   
 from osdagbridge_core.cli.plate_girder.results import extract_results                          # noqa: E402
 from osdagbridge_core.core.bridge_types.plate_girder.designer import DemandEnvelope           # noqa: E402
 from osdagbridge_core.optimizer import Stage1, Stage2Variables                                 # noqa: E402
-from osdagbridge_core.optimizer import stage2 as S2                                            # noqa: E402
+from osdagbridge_core.optimizer import stage2 as S2
+from osdagbridge_core.optimizer.geometry import min_stiffener_thickness_mm                                            # noqa: E402
 from osdagbridge_core.optimizer.analysis import Analysis                                       # noqa: E402
 
 EXAMPLE = REPO / "examples" / "plate_girder" / "cli" / "bridge_custom.yaml"
@@ -74,7 +75,12 @@ def test_stiffener_spacing_follows_cross_frames(case):
         bay = span_mm / (s.n_cross_bracings + 1)
         k = round(bay / s.stiffeners.intermediate_spacing_mm)
         assert k >= 1 and abs(k * s.stiffeners.intermediate_spacing_mm - bay) <= 0.1 * k + 1e-6
-    assert space.case(space.index_of(case)).superstructure.stiffeners == case.superstructure.stiffeners
+    # the start keeps the case's stiffeners, but no thinner than the outstand rule needs (20·t·ε)
+    start, given = space.case(space.index_of(case)).superstructure.stiffeners, case.superstructure.stiffeners
+    need = min_stiffener_thickness_mm(case.superstructure.girder, space.fy)
+    assert start.intermediate_thickness_mm >= max(given.intermediate_thickness_mm, need) - 1e-9
+    assert (start.intermediate_spacing_mm, start.bearing_thickness_mm) == \
+        (given.intermediate_spacing_mm, given.bearing_thickness_mm)
 
 
 def test_stiffener_spacing_bounds_are_geometric_rules(case):

@@ -7,7 +7,7 @@ This sub-package only *adds* functionality; it never modifies the existing Osdag
 the existing backend (``core.bridge_types.plate_girder.plategirderbridge.PlateGirderBridge``) exactly as the
 desktop GUI does, without Qt.
 
-Heavy dependencies (openseespy, ospgrillage, osdag_core) are imported only when a design is actually run, so
+Heavy dependencies (openseespy, opensees_analyzer, osdag_core) are imported only when a design is actually run, so
 ``validate``, ``template``, ``keys`` and the results/plot/report commands on saved runs work without them.
 
 Module map (data flows top to bottom)::

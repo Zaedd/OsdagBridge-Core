@@ -17,7 +17,7 @@ from pathlib import Path
 from .io_utils import file_sha256, read_json, utc_timestamp, write_json
 
 # Paths relative to the repository root
-INCLUDE_DIRS = ("src/osdagbridge_core", "src/ospgrillage")
+INCLUDE_DIRS = ("src/osdagbridge_core",)
 INCLUDE_FILES = ("pyproject.toml", "requirements.txt", "environment.yaml", "README.md")
 EXCLUDE_GLOBS = (
     "src/osdagbridge_core/cli/plate_girder/*",          # this CLI (new)

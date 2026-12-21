@@ -140,7 +140,7 @@ def test_pso_is_repeatable(stage1_run, fake_analyses):
 
 
 def test_repair_when_no_analysed_design_passes(stage1_run, monkeypatch, tmp_path):
-    """Every swarm analysis fails (DCRs 15 % above the frozen prediction): the closest design is repaired."""
+    """Every swarm analysis fails (DCRs 30 % above the frozen prediction): the closest design is repaired."""
     state = {"repair": False}
 
     def fake_many(inputs, checks, workers=1):
@@ -150,7 +150,7 @@ def test_repair_when_no_analysed_design_passes(stage1_run, monkeypatch, tmp_path
                 a.results["verdict"]["extended_status"] = "FAIL"
                 for c in a.results["girder_checks"]:
                     if c.get("dcr") is not None:
-                        c["dcr"] *= 1.15
+                        c["dcr"] *= 1.30
         return out
     monkeypatch.setattr(P, "analyse_many", fake_many)
     original = P.PSO._repair
